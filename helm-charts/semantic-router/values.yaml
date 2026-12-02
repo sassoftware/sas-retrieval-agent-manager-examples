@@ -557,11 +557,18 @@ global:
         # Secret below through the subchart's `envFromSecrets`.
         tokenEnv: VSR_MGMT_TOKEN
       token:
-        # Generated on first install and read back out of the live Secret on
+        # Derived on first install and read back out of the live Secret on
         # every later upgrade, so `helm upgrade` never rotates the token out
         # from under the controller.
         create: true
         value: ""
+        # Private string the derived token is hashed from. Without it the
+        # token is derived from the namespace and release name alone, which is
+        # reproducible — a GitOps controller renders the same value every time
+        # instead of proposing a new random one and rotating the credential on
+        # every sync — but guessable by anyone who knows those two names. Set
+        # it, or set `value` / `existingSecret`, on anything that matters.
+        seed: ""
         existingSecret:
           # Fixed rather than `<release>-semantic-router-management-token`,
           # because the subchart reads the Secret name from its own values and

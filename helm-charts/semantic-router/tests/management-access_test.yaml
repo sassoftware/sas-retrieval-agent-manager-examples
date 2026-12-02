@@ -19,6 +19,27 @@ tests:
       - exists:
           path: data.VSR_MGMT_TOKEN
 
+  # Derived, not random: a random fallback changes on every render, so a GitOps
+  # controller rewrites the Secret on every sync and the running pods fall out
+  # of step with it.
+  - it: derives the same fallback token on every render
+    templates:
+      - templates/secret-management-token.yaml
+    asserts:
+      - equal:
+          path: data.VSR_MGMT_TOKEN
+          value: ODg0YjQ1YmExOTRkMWRmOWM4MDkyNGQ2MDFhMzA2NDU5NmEzZjNkMjM2NzE4MDM2
+
+  - it: lets the operator pick the seed the fallback is derived from
+    templates:
+      - templates/secret-management-token.yaml
+    set:
+      global.semanticRouter.managementApi.token.seed: hunter2
+    asserts:
+      - equal:
+          path: data.VSR_MGMT_TOKEN
+          value: ZjUyZmJkMzJiMmIzYjg2ZmY4OGVmNmM0OTA2MjgyODVmNDgyYWYxNWRkY2IyOTU0
+
   - it: uses a token supplied by the operator
     templates:
       - templates/secret-management-token.yaml

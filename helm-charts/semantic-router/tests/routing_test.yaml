@@ -100,6 +100,48 @@ tests:
           path: spec.rules[0].backendRefs[0].port
           value: 8080
 
+  - it: spells out the Gateway API defaults so a GitOps diff is stable
+    templates:
+      - templates/routing-httproute.yaml
+    set:
+      routing.httpRoute.enabled: true
+      routing.httpRoute.parentRefs:
+        - name: eg
+          namespace: envoy-gateway-system
+    asserts:
+      - equal:
+          path: spec.parentRefs[0].group
+          value: gateway.networking.k8s.io
+      - equal:
+          path: spec.parentRefs[0].kind
+          value: Gateway
+      - equal:
+          path: spec.rules[0].backendRefs[0].group
+          value: ""
+      - equal:
+          path: spec.rules[0].backendRefs[0].kind
+          value: Service
+      - equal:
+          path: spec.rules[0].backendRefs[0].weight
+          value: 1
+
+  - it: leaves a parentRef that is not a Gateway alone
+    templates:
+      - templates/routing-httproute.yaml
+    set:
+      routing.httpRoute.enabled: true
+      routing.httpRoute.parentRefs:
+        - name: mesh
+          group: gateway.networking.x-k8s.io
+          kind: Mesh
+    asserts:
+      - equal:
+          path: spec.parentRefs[0].group
+          value: gateway.networking.x-k8s.io
+      - equal:
+          path: spec.parentRefs[0].kind
+          value: Mesh
+
   - it: renders a Contour HTTPProxy with its own timeout policy
     templates:
       - templates/routing-httpproxy.yaml

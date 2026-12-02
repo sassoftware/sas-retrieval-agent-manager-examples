@@ -316,6 +316,8 @@ global:
 
 The token is generated once and read back out of the live Secret on every later upgrade, so `helm upgrade` never rotates it out from under the model controller.
 
+When the Secret does not exist yet, or cannot be read back — which is the case for every GitOps controller, since `lookup` returns nothing when manifests are rendered outside the cluster — the token is *derived* from the release's identity rather than drawn at random. A random fallback would propose a new token on every render and rotate the credential on every sync. The derived token is therefore reproducible but guessable by anyone who knows the namespace and release name: set `token.seed` to a private string, or supply `token.value` / `token.existingSecret`, on anything that matters.
+
 Two details that look odd and are not:
 
 - **The Secret name is a plain literal**, not `<release>-â€¦`. The subchart mounts it through its own `envFromSecrets` value, and Helm cannot template values; the chart checks that the two names agree and fails the render if they do not.
@@ -504,7 +506,7 @@ The bundled Jaeger dependency stays disabled: upstream pins `jaeger.allInOne.ima
 | `routerService.name` / `.namespace` / `.grpcPort` / `.apiPort` / `.metricsPort` | For a router this release does not deploy. | `""` / `""` / `50051` / `8080` / `9190` |
 | `autoModelNames` | Model names that mean "let the router decide". | `[vllm-sr/auto, auto]` |
 | `managementApi.auth.mode` / `.tokenEnv` | `bearer` or `disabled`. | `bearer` / `VSR_MGMT_TOKEN` |
-| `managementApi.token.create` / `.value` / `.existingSecret.name` / `.existingSecret.key` | | `true` / `""` / `semantic-router-management-token` / `VSR_MGMT_TOKEN` |
+| `managementApi.token.create` / `.value` / `.seed` / `.existingSecret.name` / `.existingSecret.key` | `seed` is the private string the generated token is derived from. | `true` / `""` / `""` / `semantic-router-management-token` / `VSR_MGMT_TOKEN` |
 | `guards.jailbreak.enabled` / `.threshold` / `.onError` / `.modelPath` | | `false` / `0.7` / `block` / Vela Guard |
 | `guards.pii.enabled` / `.threshold` / `.onError` / `.modelPath` / `.allowedTypes` / `.maxSequenceLength` | | `false` / `0.9` / `block` / Vela PII / `[]` / `32768` |
 | `semanticCache.enabled` / `.backend` / `.similarityThreshold` / `.maxEntries` / `.ttlSeconds` / `.evictionPolicy` / `.embeddingModel` | | `false` / `memory` / `0.9` / `1000` / `3600` / `fifo` / `mmbert` |

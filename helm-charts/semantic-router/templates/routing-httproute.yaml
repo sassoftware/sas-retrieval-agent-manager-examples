@@ -29,8 +29,23 @@ metadata:
     {{- toYaml . | nindent 4 }}
   {{- end }}
 spec:
+  {{- /*
+  `group` and `kind` are the API server's own defaults, filled in here for the
+  same reason the backendRef below spells its defaults out: a GitOps controller
+  that diffs with server-side apply merges the manifest locally, where CRD
+  defaulting does not run, so a parentRef without them predicts a live object
+  without them and reports drift forever. A parentRef that names them keeps its
+  own values, so a parent that is not a Gateway still works.
+  */}}
+  {{- $parentRefs := list }}
+  {{- range $r.httpRoute.parentRefs }}
+  {{- $parentRef := deepCopy . }}
+  {{- if kindIs "invalid" $parentRef.group }}{{- $_ := set $parentRef "group" "gateway.networking.k8s.io" }}{{- end }}
+  {{- if kindIs "invalid" $parentRef.kind }}{{- $_ := set $parentRef "kind" "Gateway" }}{{- end }}
+  {{- $parentRefs = append $parentRefs $parentRef }}
+  {{- end }}
   parentRefs:
-    {{- toYaml $r.httpRoute.parentRefs | nindent 4 }}
+    {{- toYaml $parentRefs | nindent 4 }}
   {{- with $r.hosts }}
   hostnames:
     {{- range . }}
@@ -54,9 +69,20 @@ spec:
       timeouts:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      {{- /*
+      `group`, `kind` and `weight` are the API server's own defaults, spelled
+      out here on purpose, for the same reason the parentRefs above are: a
+      GitOps controller merges the manifest locally when it diffs, CRD
+      defaulting does not run there, and so every reconcile predicts a
+      backendRef without them and reports drift against a live object that has
+      them. The route is unchanged; it just stops being permanently OutOfSync.
+      */}}
       backendRefs:
-        - name: {{ $fullName }}
+        - group: ""
+          kind: Service
+          name: {{ $fullName }}
           port: {{ $svcPort }}
+          weight: 1
     {{- with $r.httpRoute.extraRules }}
     {{- toYaml . | nindent 4 }}
     {{- end }}

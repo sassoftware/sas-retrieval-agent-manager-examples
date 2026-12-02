@@ -405,6 +405,7 @@
                   "properties": {
                     "create": { "type": "boolean" },
                     "value": { "type": "string" },
+                    "seed": { "type": "string", "description": "Private string the generated token is derived from. Keeps the rendered token reproducible without making it guessable." },
                     "existingSecret": {
                       "type": "object",
                       "additionalProperties": false,
