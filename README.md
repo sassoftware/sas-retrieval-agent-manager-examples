@@ -83,6 +83,12 @@ This section might supplement the Changelog file from the repository and only hi
 | [news source](/examples/custom_sources/news_source/) | A parameterized news source that fetches from NYT, Reddit, and Yahoo Finance for a configurable news domain. |
 | [NYT front page source](/examples/custom_sources/nyt_front_page_source/) | A custom soure example that fetches the daily headlines from all 26 NYT Top Stories sections. |
 
+### Scripts
+
+| Script | Description |
+| ------ | ----------- |
+| [A2A endpoint exposure](/scripts/a2a-expose/) | Bash and PowerShell scripts that expose a RAM agent as a public Agent-to-Agent (A2A) endpoint through a Contour HTTPProxy route or an NGINX Ingress, without the RAM UI extension. |
+
 ### Helm Charts
 
 | Chart | Description |
